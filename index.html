@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banglish Reader</title>
+<style>
+  body { font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 16px; background: #f5f5f5; }
+  h1 { font-size: 22px; text-align: center; }
+  button { width: 100%; padding: 14px; margin: 8px 0; font-size: 18px; border: none; border-radius: 8px; background: #2e7d32; color: white; }
+  button:disabled { background: #999; }
+  textarea { width: 100%; height: 120px; font-size: 18px; padding: 8px; box-sizing: border-box; }
+  #result { background: white; padding: 12px; border-radius: 8px; font-size: 20px; min-height: 60px; margin-top: 8px; }
+  #status { color: #555; font-size: 14px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Banglish Reader</h1>
+
+<p>নিচের ঘরে বাংলিশ লিখুন বা পেস্ট করুন:</p>
+<textarea id="input" placeholder="Ami bhalo achi"></textarea>
+
+<button id="readBtn">বাংলায় পড়ে শোনাও</button>
+
+<div id="status"></div>
+<div id="result"></div>
+
+<script>
+// বাংলিশ থেকে বাংলায় বদলানোর সহজ নিয়ম (এআই ছাড়া)
+const map = [
+  ["bhalobashi","ভালোবাসি"],["bhalo","ভালো"],["achi","আছি"],["acho","আছো"],["achen","আছেন"],
+  ["ami","আমি"],["tumi","তুমি"],["apni","আপনি"],["amar","আমার"],["tomar","তোমার"],
+  ["kemon","কেমন"],["khub","খুব"],["kothay","কোথায়"],["bondhu","বন্ধু"],["bangla","বাংলা"],
+  ["shikhte","শিখতে"],["chai","চাই"],["khabar","খাবার"],["khabo","খাবো"],["bhat","ভাত"],
+  ["khete","খেতে"],["ma","মা"],["baba","বাবা"],["kal","কাল"],["ajke","আজকে"],["mon","মন"],
+  ["nei","নেই"],["ranna","রান্না"],["ghor","ঘর"],["thako","থাকো"],["naam","নাম"]
+];
+
+function toBangla(text) {
+  return text.split(/(\s+)/).map(w => {
+    const clean = w.toLowerCase().replace(/[^a-z]/g, "");
+    const hit = map.find(m => m[0] === clean);
+    return hit ? hit[1] : w;
+  }).join("");
+}
+
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "bn-BD";
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+document.getElementById("readBtn").onclick = () => {
+  const input = document.getElementById("input").value.trim();
+  if (!input) return;
+  const bn = toBangla(input);
+  document.getElementById("result").textContent = bn;
+  document.getElementById("status").textContent = "পড়ছি...";
+  speak(bn);
+};
+</script>
+</body>
+</html>
